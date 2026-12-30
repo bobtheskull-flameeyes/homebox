@@ -33,6 +33,7 @@
   import ItemImageDialog from "~/components/Item/ImageDialog.vue";
   import LocationCard from "~/components/Location/Card.vue";
   import TagChip from "~/components/Tag/Chip.vue";
+  import { canonicalRedirect, parentRoute } from "~~/lib/entity-route";
 
   definePageMeta({
     middleware: ["auth"],
@@ -54,6 +55,13 @@
       toast.error(t("locations.toast.failed_load_location"));
       navigateTo("/home");
       return;
+    }
+
+    // An item entity loaded as a location renders without maintenance
+    // and other item-only sections; send it to its canonical page.
+    const redirect = canonicalRedirect(locationId.value, data.entityType?.isLocation, "location");
+    if (redirect) {
+      navigateTo(redirect, { replace: true });
     }
 
     return data;
@@ -255,7 +263,7 @@
                 <BreadcrumbList>
                   <BreadcrumbItem>
                     <BreadcrumbLink as-child class="text-foreground/70 hover:underline">
-                      <NuxtLink :to="`/location/${location.parent.id}`">
+                      <NuxtLink :to="parentRoute(location.parent)">
                         {{ location.parent.name }}
                       </NuxtLink>
                     </BreadcrumbLink>

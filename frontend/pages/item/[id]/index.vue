@@ -45,6 +45,7 @@
   import DetailsSection from "~/components/global/DetailsSection/DetailsSection.vue";
   import ItemAttachmentsList from "~/components/Item/AttachmentsList.vue";
   import ItemViewSelectable from "~/components/Item/View/Selectable.vue";
+  import { canonicalRedirect } from "~~/lib/entity-route";
 
   const { t } = useI18n();
 
@@ -78,6 +79,13 @@
       navigateTo("/home");
       return;
     }
+
+    // A location entity loaded as an item belongs on the location page.
+    const redirect = canonicalRedirect(itemId.value, data.entityType?.isLocation, "item");
+    if (redirect) {
+      navigateTo(redirect, { replace: true });
+    }
+
     return data;
   });
   onMounted(() => {

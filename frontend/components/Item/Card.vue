@@ -27,7 +27,7 @@
         />
         <div v-if="item.parent" class="absolute inset-x-1 bottom-1">
           <Badge class="text-wrap bg-secondary text-secondary-foreground hover:bg-secondary/70 hover:underline">
-            <NuxtLink v-if="item.parent" :to="`/location/${item.parent.id}`">
+            <NuxtLink v-if="item.parent" :to="parentRoute(item.parent)">
               {{ locationString }}
             </NuxtLink>
           </Badge>
@@ -87,6 +87,7 @@
   import Markdown from "@/components/global/Markdown.vue";
   import TagChip from "@/components/Tag/Chip.vue";
   import type { Row } from "@tanstack/vue-table";
+  import { parentRoute } from "~~/lib/entity-route";
   import { Checkbox } from "@/components/ui/checkbox";
 
   const api = useUserApi();
