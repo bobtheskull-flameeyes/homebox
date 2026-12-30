@@ -49,6 +49,7 @@ The branch name only encodes the upstream pin, so published images use
 | --- | --- |
 | `v0.27.1-bob.1` | Initial five patches (below) + fork plumbing, golangci-lint fixes, and this versioning scheme |
 | `v0.27.1-bob.2` | Patches 6–7 (breadcrumb routing, maintenance stats), cherry-pick of upstream PR #1917, pull-request CI trigger |
+| `v0.27.1-bob.3` (pending, not tagged/published) | Patch 7 follow-up: Monthly Average stat relabelled Average per Entry (it always was total/count) |
 
 ## Patches on v0.27.1-bob
 
@@ -93,7 +94,7 @@ The branch name only encodes the upstream pin, so published images use
 7. **Maintenance stats are totals across all statuses** — "Total
    Entries" / "Total Cost" were computed from the selected tab, so the
    default Scheduled landing read "Total Entries 0" while completed
-   entries existed. Stats now come from one extra unfiltered fetch. The filter also defaults to Both instead of Scheduled, remembering the last selected tab in the synced view preferences (maintenanceFilterStatus, default both).
+   entries existed. Stats now come from one extra unfiltered fetch. The filter also defaults to Both instead of Scheduled, remembering the last selected tab in the synced view preferences (maintenanceFilterStatus, default both). The third stat was labelled Monthly Average but computed total/count with no month or date involvement; pending .3 relabels it Average per Entry (new en i18n key maintenance.average_per_entry, other locales fall back to en until Weblate catches up; stale monthly_average keys in other locales left for Weblate cleanup).
 
 Cherry-picks from upstream (drop at rebase once released upstream):
 

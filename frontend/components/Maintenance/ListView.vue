@@ -83,7 +83,7 @@
   const stats = computed(() => {
     if (!allMaintenanceData.value) return [];
 
-    const { count, total, average } = maintenanceStats(allMaintenanceData.value);
+    const { count, total, averagePerEntry } = maintenanceStats(allMaintenanceData.value);
 
     return [
       {
@@ -100,8 +100,8 @@
       },
       {
         id: "average",
-        title: t("maintenance.monthly_average"),
-        value: average,
+        title: t("maintenance.average_per_entry"),
+        value: averagePerEntry,
         type: "currency" as StatsFormat,
       },
     ];
