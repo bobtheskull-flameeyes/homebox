@@ -51,23 +51,35 @@ documented here).
 
 Plus fork plumbing: this file, a README notice, and
 `.github/workflows/bob-fork-ci.yaml` (backend lint/build/tests via the
-upstream reusable workflow; frontend lint and unit tests (upstream v0.27.1 does not typecheck cleanly, so typecheck cannot gate the fork yet);
-multi-arch rootless image to GHCR).
+upstream reusable workflow; frontend lint and unit tests (upstream
+v0.27.1 does not typecheck cleanly, so typecheck cannot gate the fork
+yet); multi-arch rootless image to GHCR). One further commit satisfies
+current golangci-lint on the pinned upstream (testifylint require-error,
+otel/log/global deprecations); drop it once upstream fixes those.
 
 ## Rebasing onto a new upstream release
 
 1. Fetch upstream tags. Create `v<new>-bob` from the new release tag.
-2. Cherry-pick the patch commits from the previous `v<old>-bob` branch in
+2. First check whether upstream fixed any of the five gaps in the new
+   release; drop those patches instead of carrying them.
+3. Cherry-pick the patch commits from the previous `v<old>-bob` branch in
    order (`git log --reverse v<old>..v<old>-bob`), resolving conflicts.
-   Generated files (Swagger docs, `data-contracts.ts`) may need
-   regeneration via the upstream `task generate` flow if the API surface
-   moved.
-3. Push the branch; CI must go green and publish the new image tag.
-4. Smoke-test the image against a throwaway data directory, then deploy
+   For patch 2, the generated Swagger/OpenAPI copies and
+   `data-contracts.ts` were hand-edited minimally (three properties on
+   `repo.EntitySummary`): regenerating with a newer `swag` than upstream
+   pinned produces thousands of lines of tool-version drift, so prefer
+   the same minimal hand-edit unless upstream's own generated files
+   changed shape.
+4. Push the branch; CI must go green and publish the new image tag.
+5. Smoke-test the image against a throwaway data directory (rootless
+   user `nonroot`; set `HBOX_AUTH_API_KEY_PEPPER` to a throwaway
+   `openssl rand -base64 48` value or it panics on startup; check
+   `/api/v1/status` reports the `v<new>-bob` build version and `/`
+   serves), then deploy
    by swapping the image tag in Compose (back up the database first;
    rollback is swapping the tag back — the patches make no schema
    changes, but upstream releases might).
-5. Make the new branch the repository default and delete the old pinned
+6. Make the new branch the repository default and delete the old pinned
    branch once deployed and verified.
 
 ## Kill criteria
