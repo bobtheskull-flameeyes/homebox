@@ -42,6 +42,24 @@ export function makeColumns({
     ];
   };
 
+  const textColumn = (
+    id: "manufacturer" | "modelNumber" | "serialNumber",
+    labelKey: string
+  ): ColumnDef<EntitySummary> => ({
+    id,
+    accessorKey: id,
+    header: ({ column }) =>
+      h(
+        Button,
+        {
+          variant: "ghost",
+          onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+        },
+        () => sortable(column, labelKey)
+      ),
+    cell: ({ row }) => h("div", { class: "text-sm" }, String(row.getValue(id) ?? "")),
+  });
+
   return [
     {
       id: "select",
@@ -91,6 +109,9 @@ export function makeColumns({
         ),
       cell: ({ row }) => h("span", { class: "text-sm font-medium" }, row.getValue("name")),
     },
+    textColumn("manufacturer", "items.manufacturer"),
+    textColumn("modelNumber", "items.model_number"),
+    textColumn("serialNumber", "items.serial_number"),
     {
       id: "quantity",
       accessorKey: "quantity",

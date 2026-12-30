@@ -117,10 +117,10 @@ func TestBillOfMaterialsCSV_NeutralizesFormulas(t *testing.T) {
 			Description:   "+cmd",
 			Quantity:      2,
 			PurchasePrice: -5,
+			Manufacturer:  "@vendor",
+			SerialNumber:  "-123",
+			ModelNumber:   "\tmodel",
 		},
-		Manufacturer: "@vendor",
-		SerialNumber: "-123",
-		ModelNumber:  "\tmodel",
 	}})
 	require.NoError(t, err)
 

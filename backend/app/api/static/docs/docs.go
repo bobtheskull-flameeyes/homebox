@@ -5183,6 +5183,12 @@ const docTemplate = `{
                     "description": "Container-specific (populated when querying locations)",
                     "type": "number"
                 },
+                "manufacturer": {
+                    "type": "string"
+                },
+                "modelNumber": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -5201,6 +5207,9 @@ const docTemplate = `{
                 },
                 "quantity": {
                     "type": "number"
+                },
+                "serialNumber": {
+                    "type": "string"
                 },
                 "soldDate": {
                     "description": "Sale details",

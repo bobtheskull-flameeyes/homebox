@@ -45,16 +45,26 @@
   const tableHeadersData = preferences.value.tableHeaders;
   const defaultVisible = ["name", "quantity", "insured", "purchasePrice"];
 
-  const tableHeaders = computed(
-    () =>
-      tableHeadersData ??
-      props.columns
-        .filter(c => c.enableHiding !== false)
-        .map(c => ({
-          value: c.id!,
-          enabled: defaultVisible.includes(c.id ?? ""),
-        }))
-  );
+  const tableHeaders = computed(() => {
+    const hideable = props.columns.filter(c => c.enableHiding !== false);
+    if (!tableHeadersData) {
+      return hideable.map(c => ({
+        value: c.id!,
+        enabled: defaultVisible.includes(c.id ?? ""),
+      }));
+    }
+    // Merge columns added after the user saved their preferences (e.g.
+    // manufacturer/model/serial): append them hidden rather than letting
+    // TanStack default them to visible.
+    const saved = new Set(tableHeadersData.map(h => h.value));
+    const missing = hideable
+      .filter(c => c.id && !saved.has(c.id as keyof EntitySummary))
+      .map(c => ({
+        value: c.id!,
+        enabled: defaultVisible.includes(c.id ?? ""),
+      }));
+    return [...tableHeadersData, ...missing];
+  });
 
   const sorting = ref<SortingState>([]);
   const columnOrder = ref<string[]>([

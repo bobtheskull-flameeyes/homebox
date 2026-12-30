@@ -175,6 +175,11 @@ type (
 
 		PurchasePrice float64 `json:"purchasePrice"`
 
+		// Identification (also shown as optional table columns)
+		Manufacturer string `json:"manufacturer"`
+		ModelNumber  string `json:"modelNumber"`
+		SerialNumber string `json:"serialNumber"`
+
 		// Edges
 		Parent     *EntitySummary     `json:"parent,omitempty"     extensions:"x-nullable,x-omitempty"`
 		EntityType *EntityTypeSummary `json:"entityType,omitempty" extensions:"x-nullable,x-omitempty"`
@@ -203,10 +208,6 @@ type (
 		AssetID AssetID `json:"assetId,string"`
 
 		SyncChildEntityLocations bool `json:"syncChildEntityLocations"`
-
-		SerialNumber string `json:"serialNumber"`
-		ModelNumber  string `json:"modelNumber"`
-		Manufacturer string `json:"manufacturer"`
 
 		// Warranty
 		LifetimeWarranty bool       `json:"lifetimeWarranty"`
@@ -282,6 +283,9 @@ func mapEntitySummary(e *ent.Entity) EntitySummary {
 		UpdatedAt:     e.UpdatedAt,
 		Archived:      e.Archived,
 		PurchasePrice: e.PurchasePrice,
+		Manufacturer:  e.Manufacturer,
+		ModelNumber:   e.ModelNumber,
+		SerialNumber:  e.SerialNumber,
 
 		// Edges
 		Parent:     parent,
@@ -352,11 +356,6 @@ func mapEntityOut(e *ent.Entity) EntityOut {
 		WarrantyExpires:          types.DateFromDBTime(e.WarrantyExpires),
 		WarrantyDetails:          e.WarrantyDetails,
 		SyncChildEntityLocations: e.SyncChildEntityLocations,
-
-		// Identification
-		SerialNumber: e.SerialNumber,
-		ModelNumber:  e.ModelNumber,
-		Manufacturer: e.Manufacturer,
 
 		// Purchase
 		PurchaseDate: types.DateFromDBTime(e.PurchaseDate),

@@ -870,11 +870,14 @@ export interface EntitySummary {
   insured: boolean;
   /** Container-specific (populated when querying locations) */
   itemCount: number;
+  manufacturer: string;
+  modelNumber: string;
   name: string;
   /** Edges */
   parent?: EntitySummary | null;
   purchasePrice: number;
   quantity: number;
+  serialNumber: string;
   /** Sale details */
   soldDate: Date | string;
   tags: TagSummary[];
