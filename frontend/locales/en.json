@@ -201,6 +201,7 @@
             "date_picker": {
                 "clear": "Clear date"
             },
+            "unsaved_changes": "Unsaved changes — save, or use the close button to discard them",
             "min_length": "min {min}",
             "password": {
                 "toggle_show": "Toggle Password Show"
@@ -780,6 +781,11 @@
             "failed_to_update": "Failed to update entry"
         },
         "total_cost": "Total Cost",
+        "validation": {
+            "cost": "Cost must be a number",
+            "date": "Set a completed or scheduled date",
+            "name": "Entry name is required"
+        },
         "total_entries": "Total Entries"
     },
     "menu": {
