@@ -25,6 +25,13 @@
   <a href="https://www.pikapods.com/pods?run=homebox"><img src="https://www.pikapods.com/static/run-button.svg"/></a>
 </p>
 
+> **Unofficial household fork.** This fork carries a small patch stack on
+> pinned upstream releases (`v<upstream>-bob` branches, no `main`) for
+> local use. It is not affiliated with the HomeBox project and sends no
+> pull requests upstream. See [PATCHES.md](PATCHES.md) for the patch
+> list, branch model and rebase procedure. For the real project, use
+> [sysadminsmedia/homebox](https://github.com/sysadminsmedia/homebox).
+
 ## What is HomeBox
 
 HomeBox is the inventory and organization system built for the Home User! With a focus on simplicity and ease of use, Homebox is the perfect solution for your home inventory, organization, and management needs. While developing this project, We've tried to keep the following principles in mind:

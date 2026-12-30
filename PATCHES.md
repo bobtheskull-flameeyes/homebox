@@ -1,0 +1,80 @@
+# Unofficial household fork — patch stack
+
+This is an **unofficial, household-use fork** of
+[sysadminsmedia/homebox](https://github.com/sysadminsmedia/homebox). It is
+not affiliated with or endorsed by the HomeBox project, and no pull
+requests are sent upstream from here (upstream does not accept AI-only
+contributions; these patches are maintained locally instead). The AGPL-3.0
+licence and upstream attribution are unchanged.
+
+## Branch model: pinned releases only
+
+There is **no `main` branch** in this fork. Each branch is pinned to one
+upstream release, named `v<upstream>-bob` (e.g. `v0.27.1-bob`), and carries
+the patches below as separate, clearly titled commits on top of that
+release tag. The matching rootless image is published as
+`ghcr.io/bobtheskull-flameeyes/homebox:v<upstream>-bob` (a revision suffix
+is added only if a rebuild of the same pin is ever needed, and will be
+documented here).
+
+## Patches on v0.27.1-bob
+
+1. **Field order Manufacturer, Model, Serial** — item view/edit listed
+   Serial, Model, Manufacturer, backwards for data entry.
+2. **Manufacturer/model/serial table columns** — `EntitySummary` now
+   carries the three identification fields (moved up from `EntityOut`,
+   which embeds the summary, so detail JSON is unchanged; additive API,
+   no schema change). The item table gains three optional columns, hidden
+   by default, including for users with saved header preferences. Sorting
+   is client-side over the loaded rows, as with existing columns. Note:
+   serial numbers now ship in list responses to collection members, not
+   only on the detail page.
+3. **Native date input** — replaces `@vuepic/vue-datepicker` in the form
+   date picker (it jumped around when flipping above the field, changed
+   height between months, and needed a separate "Select" click). The
+   native control is keyboard-editable and commits on selection;
+   `YYYY-MM-DD` emit semantics and the clear button are preserved.
+   Display format follows the browser locale, not the app setting. The
+   invite-expiry picker still uses VueDatePicker directly.
+4. **Maintenance form no longer loses content on error** — create closed
+   the dialog unconditionally, so a validation failure lost the typed
+   entry. Now client validation mirrors the backend rules with an inline
+   message, the dialog only closes on success, multi-item creates keep
+   only failed items for retry, and a dirty-form guard blocks
+   click-outside/Escape from discarding typed content (the explicit
+   close button still discards).
+5. **Three-state bulk tag editor** — bulk change-tags shows every tag as
+   all/some/none across the selection (with counts and search) instead of
+   separate add/remove selectors that hid shared state. Clicking cycles
+   the target; a tag left on "some" keeps each item unchanged. The dialog
+   stays open if any item fails to patch, and has the dirty-close guard.
+
+Plus fork plumbing: this file, a README notice, and
+`.github/workflows/bob-fork-ci.yaml` (backend lint/build/tests via the
+upstream reusable workflow; frontend lint and unit tests (upstream v0.27.1 does not typecheck cleanly, so typecheck cannot gate the fork yet);
+multi-arch rootless image to GHCR).
+
+## Rebasing onto a new upstream release
+
+1. Fetch upstream tags. Create `v<new>-bob` from the new release tag.
+2. Cherry-pick the patch commits from the previous `v<old>-bob` branch in
+   order (`git log --reverse v<old>..v<old>-bob`), resolving conflicts.
+   Generated files (Swagger docs, `data-contracts.ts`) may need
+   regeneration via the upstream `task generate` flow if the API surface
+   moved.
+3. Push the branch; CI must go green and publish the new image tag.
+4. Smoke-test the image against a throwaway data directory, then deploy
+   by swapping the image tag in Compose (back up the database first;
+   rollback is swapping the tag back — the patches make no schema
+   changes, but upstream releases might).
+5. Make the new branch the repository default and delete the old pinned
+   branch once deployed and verified.
+
+## Kill criteria
+
+Stop and reassess (rather than drift into a hard fork) if any of these
+happen: the patch stack grows past roughly a thousand lines of
+non-test code; two consecutive upstream releases conflict badly on
+rebase; a needed fix requires schema/migration divergence or auth
+changes; or upstream fixes the gaps themselves, making patches
+redundant (drop those patches first, happily).
