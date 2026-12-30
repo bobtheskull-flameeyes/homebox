@@ -48,6 +48,7 @@ The branch name only encodes the upstream pin, so published images use
 | Version | Contents |
 | --- | --- |
 | `v0.27.1-bob.1` | Initial five patches (below) + fork plumbing, golangci-lint fixes, and this versioning scheme |
+| `v0.27.1-bob.2` | Patches 6–7 (breadcrumb routing, maintenance stats), cherry-pick of upstream PR #1917, pull-request CI trigger |
 
 ## Patches on v0.27.1-bob
 
@@ -80,6 +81,27 @@ The branch name only encodes the upstream pin, so published images use
    separate add/remove selectors that hid shared state. Clicking cycles
    the target; a tag left on "some" keeps each item unchanged. The dialog
    stays open if any item fails to patch, and has the dirty-close guard.
+6. **Parent breadcrumbs route by entity type** — `PathForEntity`
+   hard-coded every ancestor as a location, so a sub-item's breadcrumb
+   linked its parent item to `/location/<id>`, which loads but renders
+   the location view without maintenance. The path query now joins
+   `entity_types` and reports each entry's real type; the item-card
+   parent badge and location-page breadcrumb use the same routing
+   (`lib/entity-route`), and both detail pages redirect to the
+   canonical route when an entity is loaded through the wrong kind of
+   URL.
+7. **Maintenance stats are totals across all statuses** — "Total
+   Entries" / "Total Cost" were computed from the selected tab, so the
+   default Scheduled landing read "Total Entries 0" while completed
+   entries existed. Stats now come from one extra unfiltered fetch. The filter also defaults to Both instead of Scheduled, remembering the last selected tab in the synced view preferences (maintenanceFilterStatus, default both).
+
+Cherry-picks from upstream (drop at rebase once released upstream):
+
+- **PR #1917** — attachments report failed writes and avoid SQLite
+  lock errors (uploads could return 201 while silently losing files).
+  Cherry-picked with upstream authorship; one hunk referencing
+  `checkThumbnailSourceDimensions`/`thumbnail.MaxPixels` was dropped
+  as those do not exist on the v0.27.1 pin.
 
 Plus fork plumbing: this file, a README notice, and
 `.github/workflows/bob-fork-ci.yaml` (backend lint/build/tests via the
@@ -93,8 +115,9 @@ otel/log/global deprecations); drop it once upstream fixes those.
 
 1. Fetch upstream tags. Create `v<new>-bob` from the new release tag
    and set `BOB_REVISION` to `1` (revision resets per pin).
-2. First check whether upstream fixed any of the five gaps in the new
-   release; drop those patches instead of carrying them.
+2. First check whether upstream fixed any of the gaps in the new
+   release (and whether cherry-picked PRs such as #1917 are in it);
+   drop those patches instead of carrying them.
 3. Cherry-pick the patch commits from the previous `v<old>-bob` branch in
    order (`git log --reverse v<old>..v<old>-bob`), resolving conflicts.
    For patch 2, the generated Swagger/OpenAPI copies and
