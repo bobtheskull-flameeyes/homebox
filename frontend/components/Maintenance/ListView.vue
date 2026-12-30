@@ -24,8 +24,22 @@
   import { useDialog } from "@/components/ui/dialog-provider";
   import { toDateOnlyString } from "~/lib/datelib/dateOnly";
   import { DialogID } from "../ui/dialog-provider/utils";
+  import { maintenanceStats } from "./stats";
 
-  const maintenanceFilterStatus = ref(MaintenanceFilterStatus.MaintenanceFilterStatusScheduled);
+  // Default to Both (not Scheduled), remembering the last selected tab
+  // in the synced view preferences.
+  const preferences = useViewPreferences();
+  const savedFilter = preferences.value.maintenanceFilterStatus;
+  const maintenanceFilterStatus = ref<MaintenanceFilterStatus>(
+    savedFilter === "scheduled"
+      ? MaintenanceFilterStatus.MaintenanceFilterStatusScheduled
+      : savedFilter === "completed"
+        ? MaintenanceFilterStatus.MaintenanceFilterStatusCompleted
+        : MaintenanceFilterStatus.MaintenanceFilterStatusBoth
+  );
+  watch(maintenanceFilterStatus, status => {
+    preferences.value.maintenanceFilterStatus = status;
+  });
 
   const api = useUserApi();
   const { t } = useI18n();
@@ -39,31 +53,37 @@
     },
   });
 
-  const { data: maintenanceDataList, refresh: refreshList } = useAsyncData(
-    async () => {
-      const { data } =
-        props.currentItemId !== undefined
-          ? await api.items.maintenance.getLog(props.currentItemId, { status: maintenanceFilterStatus.value })
-          : await api.maintenance.getAll({ status: maintenanceFilterStatus.value });
-      console.log(data);
-      return data;
-    },
+  async function fetchMaintenance(status: MaintenanceFilterStatus) {
+    const { data } =
+      props.currentItemId !== undefined
+        ? await api.items.maintenance.getLog(props.currentItemId, { status })
+        : await api.maintenance.getAll({ status });
+    return data;
+  }
+
+  const { data: maintenanceDataList, refresh: refreshFilteredList } = useAsyncData(
+    () => fetchMaintenance(maintenanceFilterStatus.value),
     {
       watch: [maintenanceFilterStatus],
     }
   );
 
+  // Stats are totals across all statuses, not the selected tab: the
+  // default Scheduled tab otherwise reads "Total Entries 0" while
+  // completed entries exist. One extra unfiltered fetch, refreshed
+  // alongside the list after every mutation.
+  const { data: allMaintenanceData, refresh: refreshAllMaintenance } = useAsyncData(() =>
+    fetchMaintenance(MaintenanceFilterStatus.MaintenanceFilterStatusBoth)
+  );
+
+  async function refreshList() {
+    await Promise.all([refreshFilteredList(), refreshAllMaintenance()]);
+  }
+
   const stats = computed(() => {
-    console.log(maintenanceDataList);
-    if (!maintenanceDataList.value) return [];
+    if (!allMaintenanceData.value) return [];
 
-    const count = maintenanceDataList.value ? maintenanceDataList.value.length || 0 : 0;
-    let total = 0;
-    maintenanceDataList.value.forEach(item => {
-      total += parseFloat(item.cost);
-    });
-
-    const average = count > 0 ? total / count : 0;
+    const { count, total, average } = maintenanceStats(allMaintenanceData.value);
 
     return [
       {

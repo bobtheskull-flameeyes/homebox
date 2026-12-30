@@ -4,6 +4,8 @@ import type { DaisyTheme } from "~~/lib/data/themes";
 
 export type ViewType = "table" | "card";
 
+export type MaintenanceFilterPreference = "scheduled" | "completed" | "both";
+
 export type DuplicateSettings = {
   copyMaintenance: boolean;
   copyAttachments: boolean;
@@ -29,6 +31,7 @@ export type LocationViewPreferences = {
   collectionId?: string | null;
   duplicateSettings: DuplicateSettings;
   shownMultiTabWarning: boolean;
+  maintenanceFilterStatus: MaintenanceFilterPreference;
   quickActions: {
     enabled: boolean;
   };
@@ -60,6 +63,7 @@ const DEFAULT_PREFERENCES: LocationViewPreferences = {
     copyPrefixOverride: null,
   },
   shownMultiTabWarning: false,
+  maintenanceFilterStatus: "both",
   quickActions: {
     enabled: true,
   },
