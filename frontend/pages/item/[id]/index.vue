@@ -225,8 +225,8 @@
         slot: "quantity",
       },
       {
-        name: "items.serial_number",
-        text: item.value?.serialNumber,
+        name: "items.manufacturer",
+        text: item.value?.manufacturer,
         copyable: true,
       },
       {
@@ -235,8 +235,8 @@
         copyable: true,
       },
       {
-        name: "items.manufacturer",
-        text: item.value?.manufacturer,
+        name: "items.serial_number",
+        text: item.value?.serialNumber,
         copyable: true,
       },
       {

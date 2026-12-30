@@ -218,8 +218,8 @@
     },
     {
       type: "text",
-      label: "items.serial_number",
-      ref: "serialNumber",
+      label: "items.manufacturer",
+      ref: "manufacturer",
       maxLength: 255,
     },
     {
@@ -230,8 +230,8 @@
     },
     {
       type: "text",
-      label: "items.manufacturer",
-      ref: "manufacturer",
+      label: "items.serial_number",
+      ref: "serialNumber",
       maxLength: 255,
     },
     {
