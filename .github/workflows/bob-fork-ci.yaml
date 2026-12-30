@@ -1,10 +1,14 @@
 name: Bob fork CI
 
 # CI for the pinned-release patch stack (v<upstream>-bob branches).
-# Upstream workflows trigger on main/PRs/tags, none of which this fork
-# uses, so this workflow is the fork's own gate + image publisher.
+# Upstream workflows are disabled on this fork, so this workflow is the
+# fork's own gate + image publisher. Pull requests against a pinned
+# branch get the test/lint jobs only; the image jobs are push/dispatch
+# only and must never publish from a PR (especially a fork PR).
 on:
   push:
+    branches: ["v*-bob"]
+  pull_request:
     branches: ["v*-bob"]
   workflow_dispatch:
 
@@ -42,12 +46,16 @@ jobs:
           pnpm vitest --run --config ./test/vitest.config.ts
           components/Item/View/bulk-tags.test.ts
           components/Maintenance/validation.test.ts
+          components/Maintenance/stats.test.ts
           composables/use-dirty-dialog-guard.test.ts
           lib/datelib/dateOnly.test.ts
+          lib/entity-route.test.ts
         working-directory: frontend
 
   docker:
     name: Rootless image (${{ matrix.platform }})
+    # Never build/publish images from pull requests.
+    if: github.event_name != 'pull_request'
     needs: [backend, frontend]
     runs-on: ${{ matrix.runner }}
     permissions:
@@ -131,6 +139,7 @@ jobs:
 
   merge:
     name: Publish image manifest
+    if: github.event_name != 'pull_request'
     needs: [docker]
     runs-on: ubuntu-latest
     permissions:
