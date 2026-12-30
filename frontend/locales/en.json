@@ -288,6 +288,12 @@
                     "add_tags": "Add Tags",
                     "failed_to_update_item": "Failed to update item",
                     "remove_tags": "Remove Tags",
+                    "search_tags": "Search tags...",
+                    "state_all": "All",
+                    "state_none": "None",
+                    "state_some": "Some",
+                    "tags": "Tags",
+                    "tags_hint": "Click a tag to cycle: all items, no items, or back to the current mix. Tags left on \"Some\" keep each item as it is.",
                     "title": "Change Item Details"
                 },
                 "selectable": {
