@@ -49,7 +49,7 @@ The branch name only encodes the upstream pin, so published images use
 | --- | --- |
 | `v0.27.1-bob.1` | Initial five patches (below) + fork plumbing, golangci-lint fixes, and this versioning scheme |
 | `v0.27.1-bob.2` | Patches 6–7 (breadcrumb routing, maintenance stats), cherry-pick of upstream PR #1917, pull-request CI trigger |
-| `v0.27.1-bob.3` (pending, not tagged/published) | Patch 7 follow-up: Monthly Average stat relabelled Average per Entry (it always was total/count) |
+| `v0.27.1-bob.3` (pending, not tagged/published) | Patch 7 follow-up (Monthly Average relabelled Average per Entry), patch 8 (footer build link points at the fork tag; outdated check compares upstream base) |
 
 ## Patches on v0.27.1-bob
 
@@ -95,6 +95,22 @@ The branch name only encodes the upstream pin, so published images use
    Entries" / "Total Cost" were computed from the selected tab, so the
    default Scheduled landing read "Total Entries 0" while completed
    entries existed. Stats now come from one extra unfiltered fetch. The filter also defaults to Both instead of Scheduled, remembering the last selected tab in the synced view preferences (maintenanceFilterStatus, default both). The third stat was labelled Monthly Average but computed total/count with no month or date involvement; pending .3 relabels it Average per Entry (new en i18n key maintenance.average_per_entry, other locales fall back to en until Weblate catches up; stale monthly_average keys in other locales left for Weblate cleanup).
+
+8. **Footer build link points at the fork** — the footer version link
+   is an i18n string hard-coding the upstream repository, so a
+   `v0.27.1-bob.2` build linked to a nonexistent upstream release tag.
+   The locale strings now take a `{repo}` placeholder (all 32 locales;
+   also normalising nine that were missing the `v` prefix), filled by
+   `lib/build-version`: bob revisions link to this fork's tag page,
+   plain upstream versions keep the upstream link. Note the fork has
+   git tags but no GitHub Release objects; `/releases/tag/<tag>`
+   resolves to the tag page. Same helper fixes the outdated-version
+   modal: it compared the raw bob version (a semver prerelease of the
+   pinned release) against upstream latest, so it always claimed an
+   update existed; it now compares the upstream base version, and
+   still links to upstream releases when a genuinely newer upstream
+   exists. Landing-page GitHub/Mastodon/Discord links and the footer
+   API-docs link stay upstream (attribution).
 
 Cherry-picks from upstream (drop at rebase once released upstream):
 

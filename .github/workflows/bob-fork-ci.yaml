@@ -50,6 +50,7 @@ jobs:
           composables/use-dirty-dialog-guard.test.ts
           lib/datelib/dateOnly.test.ts
           lib/entity-route.test.ts
+          lib/build-version.test.ts
         working-directory: frontend
 
   docker:

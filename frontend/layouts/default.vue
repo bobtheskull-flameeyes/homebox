@@ -219,6 +219,7 @@
                   DOMPurify.sanitize(
                     $t('global.footer.version_link', {
                       version: status.build.version.replace(/^v/, ''),
+                      repo: buildVersionRepo(status.build.version),
                       build: status.build.commit,
                     })
                   )
@@ -240,6 +241,7 @@
   import { useTagStore } from "~/stores/tags";
   import { useLocationStore } from "~~/stores/locations";
   import { useEntityTypeStore } from "~~/stores/entityTypes";
+  import { buildVersionRepo } from "~~/lib/build-version";
 
   import MdiHome from "~icons/mdi/home";
   import MdiFileTree from "~icons/mdi/file-tree";
