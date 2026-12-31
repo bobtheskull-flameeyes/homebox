@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-  import { lt } from "semver";
+  import { isOutdatedVersion } from "~~/lib/build-version";
   import {
     AlertDialog,
     AlertDialogAction,
@@ -53,7 +53,7 @@
   const current = computed(() => props.status.build.version);
 
   const isDev = computed(() => import.meta.dev || !current.value?.includes("."));
-  const isOutdated = computed(() => current.value && latest.value && lt(current.value, latest.value));
+  const isOutdated = computed(() => current.value && latest.value && isOutdatedVersion(current.value, latest.value));
   const hasHiddenLatest = computed(() => localStorage.getItem("latestVersion") === latest.value);
 
   const displayOutdatedWarning = computed(() => Boolean(!isDev.value && !hasHiddenLatest.value && isOutdated.value));
